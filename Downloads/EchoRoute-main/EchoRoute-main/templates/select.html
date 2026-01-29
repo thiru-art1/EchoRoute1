@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Bus</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+            color: #FFD93D;
+            font-family: 'Segoe UI', sans-serif;
+            text-align: center;
+            padding-top: 80px;
+        }
+        h1 { font-size: 42px; margin-bottom: 10px; }
+        p { color: #ddd; font-size: 18px; }
+
+        .box {
+            background: #121212;
+            margin: 40px auto;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(255,217,61,0.2);
+        }
+
+        button {
+            background: #FFD93D;
+            color: black;
+            font-size: 18px;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            margin: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background: #ffb703; }
+
+        #out {
+            margin-top: 25px;
+            font-size: 22px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Select Your Bus</h1>
+<p>Tap and speak your bus number</p>
+
+<div class="box">
+    <button onclick="listen()">🎤 Speak Bus Number</button>
+    <button onclick="goTrack()">Start Tracking</button>
+    <p id="out"></p>
+</div>
+
+<script>
+function speak(msg){
+    let s = new SpeechSynthesisUtterance(msg);
+    s.lang="en-US";
+    speechSynthesis.speak(s);
+}
+speak("Please say your bus number.");
+
+function listen(){
+    let rec = new webkitSpeechRecognition();
+    rec.lang="en-US";
+    rec.onresult = function(e){
+        let text = e.results[0][0].transcript;
+        document.getElementById("out").innerText = "You said: " + text;
+        fetch(`/command/?text=${text}`);
+        speak(text + " selected");
+    }
+    rec.start();
+}
+
+function goTrack(){
+    window.location.href="/track/";
+}
+</script>
+
+</body>
+</html>
